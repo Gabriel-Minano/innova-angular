@@ -1,0 +1,74 @@
+<section class="mx-auto max-w-7xl space-y-5">
+    <div>
+        <h1 class="titulo-pagina">Incidentes y problemas</h1>
+        <p class="mt-1 text-sm text-gray-600">Seguimiento de fallas posteriores al despliegue y recuperación del servicio.</p>
+    </div>
+
+    <p class="text-sm text-gray-600">El escenario de incidente genera automáticamente un registro vinculado al RFC y a la versión afectada.</p>
+    <div class="tabla-contenedor">
+        <table>
+            <thead><tr><th>Incidente</th><th>RFC / versión</th><th>Prioridad</th><th>Primera respuesta</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+                @for (incidente of simulacion.incidentes(); track incidente.id) {
+                <tr>
+                    <td><p class="font-semibold">{{ incidente.id }}</p><p class="text-gray-600">API no disponible (HTTP 500)</p></td>
+                    <td>{{ incidente.rfc }} / {{ incidente.version }}</td>
+                    <td class="font-semibold text-red-700">Crítica</td>
+                    <td>
+                        @if (incidente.respuesta !== null) {
+                        {{ incidente.respuesta }} min · <span class="text-green-700">Dentro del SLA</span>
+                        } @else {
+                        Pendiente
+                        }
+                    </td>
+                    <td>{{ incidente.estado }}</td>
+                    <td>
+                        @if (incidente.estado === 'Abierto') {
+                        <button class="boton boton-primario" type="button" (click)="simulacion.atender(incidente.id)">Atender</button>
+                        } @else if (incidente.estado === 'En atención') {
+                        <button class="boton boton-peligro" type="button" (click)="simulacion.rollback(incidente.id)">Ejecutar rollback</button>
+                        } @else {
+                        <span class="text-green-700">Recuperado</span>
+                        }
+                    </td>
+                </tr>
+                } @empty {
+                <tr><td colspan="6">No se han registrado incidentes.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold">SLA de primera respuesta</h2>
+        <div class="tabla-contenedor max-w-2xl">
+            <table>
+                <thead><tr><th>Prioridad</th><th>Tiempo máximo</th></tr></thead>
+                <tbody>
+                    @for (acuerdo of acuerdos; track acuerdo.prioridad) {
+                    <tr><td>{{ acuerdo.prioridad }}</td><td>{{ acuerdo.respuesta }}</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-gray-500">Tiempos del Anexo B. En la demostración la primera respuesta es de 5 min y la recuperación de 12 min (simulados).</p>
+    </section>
+
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold">Análisis y mejora continua</h2>
+        <div class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+            @for (incidente of simulacion.incidentes(); track incidente.id) {
+                @if (incidente.estado === 'Resuelto') {
+                <div class="space-y-1 p-4 text-sm">
+                    <p class="font-semibold">{{ incidente.id }} · Acción de mejora pendiente</p>
+                    <p class="text-gray-600">Hipótesis: incompatibilidad de configuración. Analizar la causa raíz y registrar un nuevo RFC para la corrección definitiva.</p>
+                    <p>Versión estable restaurada: {{ incidente.versionAnterior }}</p>
+                </div>
+                }
+            }
+            @if (simulacion.incidentes().length === simulacion.incidentesAbiertos()) {
+            <p class="p-4 text-sm text-gray-600">Las acciones de mejora aparecerán después de recuperar un incidente.</p>
+            }
+        </div>
+    </section>
+</section>

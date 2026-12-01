@@ -1,0 +1,82 @@
+<section class="mx-auto max-w-7xl space-y-5">
+    <div>
+        <h1 class="titulo-pagina">Solicitudes y cambios</h1>
+        <p class="mt-1 text-sm text-gray-600">Service Desk · Registro, evaluación y autorización de cambios (RFC).</p>
+    </div>
+
+    <form class="space-y-4 rounded-lg border border-gray-200 bg-white p-4 sm:p-6" (ngSubmit)="registrar()">
+        <h2 class="text-lg font-semibold">Nueva solicitud</h2>
+        <div class="campo">
+            <label for="descripcion">Descripción</label>
+            <input class="control" id="descripcion" name="descripcion" [(ngModel)]="descripcion" required [disabled]="!simulacion.disponible()">
+        </div>
+        <div class="campo">
+            <label for="justificacion">Justificación</label>
+            <textarea class="control" id="justificacion" name="justificacion" [(ngModel)]="justificacion" rows="2" required [disabled]="!simulacion.disponible()"></textarea>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+            <div class="campo">
+                <label for="tipo">Tipo de cambio</label>
+                <select class="control" id="tipo" name="tipo" [(ngModel)]="tipo" (ngModelChange)="cambiarTipo()" [disabled]="!simulacion.disponible()">
+                    <option>Normal</option><option>Estándar</option><option>Emergencia</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label for="riesgo">Nivel de riesgo</label>
+                <select class="control" id="riesgo" name="riesgo" [(ngModel)]="riesgo" [disabled]="!simulacion.disponible() || tipo === 'Estándar'">
+                    <option>Bajo</option><option>Medio</option><option>Alto</option>
+                </select>
+            </div>
+        </div>
+        <p class="text-sm text-gray-600">Servicio afectado: API de integración. Responsable técnico: Desarrollo / DevOps.</p>
+        @if (!simulacion.disponible()) {
+        <p class="text-sm text-orange-800">Finaliza el RFC activo antes de registrar otro.</p>
+        }
+        <button class="boton boton-primario" type="submit" [disabled]="!simulacion.disponible() || !descripcion.trim() || !justificacion.trim()">Registrar solicitud y RFC</button>
+    </form>
+
+    @if (simulacion.actual(); as cambio) {
+    <section class="space-y-3 rounded-lg border border-gray-200 bg-white p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold">{{ cambio.id }} · Detalle del cambio</h2>
+            <span class="rounded-md bg-orange-100 px-3 py-1 text-sm font-semibold text-orange-900">{{ cambio.estado }}</span>
+        </div>
+        <p class="text-sm font-semibold">{{ cambio.descripcion }}</p>
+        <dl class="grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt class="text-gray-500">Solicitud</dt><dd>{{ cambio.solicitud }}</dd></div>
+            <div><dt class="text-gray-500">Justificación</dt><dd>{{ cambio.justificacion }}</dd></div>
+            <div><dt class="text-gray-500">Tipo / riesgo</dt><dd>{{ cambio.tipo }} / {{ cambio.riesgo }}</dd></div>
+            <div><dt class="text-gray-500">Autorización inicial</dt><dd>{{ cambio.aprobacion }}</dd></div>
+            <div><dt class="text-gray-500">Plan de implementación</dt><dd>Git → CI/CD → pruebas → producción</dd></div>
+            <div><dt class="text-gray-500">Rollback</dt><dd>Restaurar la última versión estable</dd></div>
+            <div><dt class="text-gray-500">Pruebas requeridas</dt><dd>Unitarias, calidad, aceptación y seguridad</dd></div>
+            <div><dt class="text-gray-500">Versión candidata</dt><dd>{{ cambio.version }}</dd></div>
+        </dl>
+        <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-3">
+            @if (cambio.estado === 'Pendiente') {
+            <button class="boton boton-primario" type="button" (click)="simulacion.aprobar()">Aprobar RFC</button>
+            <button class="boton boton-peligro" type="button" (click)="simulacion.rechazar()">Rechazar RFC</button>
+            }
+            @if (cambio.estado === 'Incidente abierto') {
+            <a class="boton" routerLink="/incidentes">Gestionar incidente</a>
+            } @else if (cambio.estado !== 'Rechazado' && cambio.estado !== 'Pendiente') {
+            <a class="boton" routerLink="/pipeline">Ver pipeline</a>
+            }
+        </div>
+    </section>
+    }
+
+    <h2 class="text-lg font-semibold">Historial de cambios</h2>
+    <div class="tabla-contenedor">
+        <table>
+            <thead><tr><th>Solicitud / RFC</th><th>Descripción</th><th>Tipo</th><th>Riesgo</th><th>Estado</th></tr></thead>
+            <tbody>
+                @for (cambio of simulacion.cambios(); track cambio.id) {
+                <tr><td class="whitespace-nowrap">{{ cambio.solicitud }} / {{ cambio.id }}</td><td>{{ cambio.descripcion }}</td><td>{{ cambio.tipo }}</td><td>{{ cambio.riesgo }}</td><td>{{ cambio.estado }}</td></tr>
+                } @empty {
+                <tr><td colspan="5">No hay solicitudes registradas.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

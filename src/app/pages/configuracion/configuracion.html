@@ -1,0 +1,36 @@
+<section class="mx-auto max-w-7xl space-y-5">
+    <div>
+        <h1 class="titulo-pagina">Configuración y versiones</h1>
+        <p class="mt-1 text-sm text-gray-600">Inventario de configuración (CMDB) y trazabilidad de liberaciones.</p>
+    </div>
+
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold">Elementos de configuración</h2>
+        <div class="tabla-contenedor">
+            <table>
+                <thead><tr><th>Código</th><th>Elemento</th><th>Ambiente</th><th>Versión / configuración</th><th>Responsable</th></tr></thead>
+                <tbody>
+                    <tr><td>CI-001</td><td>API de integración</td><td>Producción</td><td>{{ simulacion.produccion() }}</td><td>Operaciones</td></tr>
+                    <tr><td>CI-002</td><td>API de integración</td><td>Pruebas</td><td>{{ simulacion.pruebas() }}</td><td>QA</td></tr>
+                    <tr><td>CI-003</td><td>Repositorio Git</td><td>Desarrollo</td><td>api-integracion / main</td><td>Desarrollo</td></tr>
+                    <tr><td>CI-004</td><td>Pipeline CI/CD</td><td>Automatización</td><td>Pipeline estándar</td><td>DevOps</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold">Historial de versiones</h2>
+        <div class="tabla-contenedor">
+            <table>
+                <thead><tr><th>Versión</th><th>RFC asociado</th><th>Ambiente</th><th>Resultado</th></tr></thead>
+                <tbody>
+                    @for (version of simulacion.versiones(); track $index) {
+                    <tr><td>{{ version.version }}</td><td>{{ version.rfc }}</td><td>{{ version.ambiente }}</td><td [class]="version.resultado === 'Fallido en monitoreo' ? 'text-red-700' : ''">{{ version.resultado }}</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-gray-500">La versión en producción se actualiza durante el despliegue y al ejecutar un rollback.</p>
+    </section>
+</section>

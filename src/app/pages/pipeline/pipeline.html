@@ -1,0 +1,86 @@
+<section class="mx-auto max-w-7xl space-y-5">
+    <div>
+        <h1 class="titulo-pagina">Pipeline CI/CD</h1>
+        <p class="mt-1 text-sm text-gray-600">Simulación de integración, seguridad y entrega continua.</p>
+    </div>
+
+    <div class="space-y-3 rounded-lg border border-gray-200 bg-white p-4 sm:p-6">
+        @if (simulacion.actual(); as cambio) {
+        <p class="font-semibold">{{ cambio.id }} · {{ cambio.descripcion }}</p>
+        <p class="text-sm text-gray-600">Estado: {{ cambio.estado }} · Riesgo: {{ cambio.riesgo }} · Versión: {{ cambio.version }}</p>
+        } @else {
+        <p class="text-sm text-gray-600">Registra y aprueba un RFC para iniciar el pipeline.</p>
+        <a routerLink="/cambios" class="boton">Ir a cambios</a>
+        }
+        <div class="flex flex-wrap items-end gap-3">
+            <div class="campo flex-1 basis-60">
+                <label for="escenario">Escenario de demostración</label>
+                <select class="control" id="escenario" [(ngModel)]="escenario" [disabled]="simulacion.actual()?.estado !== 'Aprobado'">
+                    <option value="exito">Despliegue exitoso</option>
+                    <option value="seguridad">Vulnerabilidad crítica (SCA)</option>
+                    <option value="pruebas">Prueba unitaria fallida</option>
+                    <option value="incidente">Incidente posterior al despliegue</option>
+                </select>
+            </div>
+            <button class="boton boton-primario" type="button" (click)="simulacion.iniciar(escenario)" [disabled]="simulacion.actual()?.estado !== 'Aprobado' || simulacion.ejecutando()">Ejecutar pipeline</button>
+            @if (simulacion.actual()?.estado === 'Bloqueado') {
+            <button class="boton boton-editar" type="button" (click)="simulacion.iniciar('exito', true)">Corregir y reintentar</button>
+            }
+            @if (simulacion.actual()?.estado === 'Pendiente de pase') {
+            <button class="boton boton-primario" type="button" (click)="simulacion.autorizarPase()">Autorizar pase a producción</button>
+            }
+        </div>
+        @if (simulacion.actual()?.estado === 'Bloqueado') {
+        <p class="mensaje" role="alert">Validación fallida. Se bloqueó el avance y no se modificó producción.</p>
+        }
+        @if (simulacion.actual()?.estado === 'Incidente abierto') {
+        <p class="mensaje" role="alert">Monitoreo detectó un error HTTP 500. Se ha registrado un incidente crítico.</p>
+        <a class="boton" routerLink="/incidentes">Atender incidente</a>
+        }
+        @if (simulacion.actual()?.estado === 'Cerrado') {
+        <p class="mensaje" role="status">Despliegue exitoso. RFC cerrado y CMDB actualizada.</p>
+        }
+        @if (simulacion.actual()?.estado === 'Revertido') {
+        <p class="mensaje" role="status">Rollback realizado. Se restauró la versión estable.</p>
+        }
+    </div>
+
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold">Etapas del pipeline</h2>
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite">
+            @for (etapa of simulacion.etapas(); track etapa.nombre; let i = $index) {
+            <div class="space-y-2 rounded-lg border border-gray-200 bg-white p-4">
+                <p class="text-xs text-gray-500">Etapa {{ i + 1 }}</p>
+                <p class="text-sm font-semibold">{{ etapa.nombre }}</p>
+                <p class="text-sm font-semibold" [class]="etapa.estado === 'Correcto' ? 'text-green-700' : etapa.estado === 'Fallido' ? 'text-red-700' : etapa.estado === 'Pendiente' ? 'text-gray-500' : 'text-orange-800'">{{ etapa.estado }}</p>
+            </div>
+            }
+        </div>
+    </section>
+
+    <div class="grid items-start gap-5 xl:grid-cols-2">
+        <section class="min-w-0 space-y-3">
+            <h2 class="text-lg font-semibold">Controles de seguridad</h2>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead><tr><th>Validación</th><th>Resultado simulado</th></tr></thead>
+                    <tbody>
+                        @for (control of controles; track control; let i = $index) {
+                        <tr><td>{{ control }}</td><td [class]="simulacion.seguridad()[i] === 'Crítica detectada' ? 'text-red-700' : simulacion.seguridad()[i] === 'Sin hallazgos críticos' ? 'text-green-700' : 'text-gray-500'">{{ simulacion.seguridad()[i] }}</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="min-w-0 space-y-3">
+            <h2 class="text-lg font-semibold">Bitácora de ejecución</h2>
+            <div class="max-h-80 min-h-32 space-y-2 overflow-auto rounded-lg bg-gray-900 p-4 font-mono text-xs text-gray-100" aria-live="polite">
+                @for (log of simulacion.logs(); track $index) {
+                <p class="wrap-anywhere">{{ log }}</p>
+                } @empty {
+                <p>Esperando ejecución del pipeline...</p>
+                }
+            </div>
+        </section>
+    </div>
+</section>

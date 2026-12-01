@@ -1,0 +1,65 @@
+<section class="mx-auto max-w-7xl space-y-5">
+    <div>
+        <h1 class="titulo-pagina">Inicio</h1>
+        <p class="mt-1 text-sm text-gray-600">Soluciones InnovaSoftware S.A.C. · Panel de gestión del servicio TI</p>
+    </div>
+
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold">Indicadores de desempeño</h2>
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            @for (kpi of simulacion.indicadores(); track kpi.nombre) {
+            <div class="rounded-lg border border-gray-200 bg-white p-4">
+                <p class="text-sm text-gray-600">{{ kpi.nombre }}</p>
+                <p class="mt-2 text-2xl font-bold tabular-nums">{{ kpi.valor }}</p>
+                <p class="mt-1 text-xs text-gray-500">{{ kpi.meta }}</p>
+                <p class="mt-2 text-sm font-semibold" [class]="kpi.cumple ? 'text-green-700' : 'text-orange-800'">{{ kpi.cumple ? 'Cumple' : 'No cumple' }}</p>
+            </div>
+            }
+        </div>
+        <p class="text-xs text-gray-500">Historial y línea base simulados. Los KPI se recalculan al desplegar y recuperar el servicio (metas del Anexo C).</p>
+    </section>
+
+    <section class="space-y-3">
+        <h2 class="text-lg font-semibold">Accesos rápidos</h2>
+        <div class="grid gap-3 sm:grid-cols-3">
+            <a routerLink="/cambios" class="rounded-lg border border-orange-200 bg-orange-50 p-4 text-orange-900 hover:bg-orange-100">
+                <p class="font-semibold">Registrar solicitud</p>
+                <p class="mt-1 text-sm">Gestionar y aprobar un RFC</p>
+            </a>
+            <a routerLink="/pipeline" class="rounded-lg border border-gray-200 bg-white p-4 hover:border-orange-300">
+                <p class="font-semibold">Ejecutar pipeline</p>
+                <p class="mt-1 text-sm text-gray-600">Validar y desplegar una versión</p>
+            </a>
+            <a routerLink="/incidentes" class="rounded-lg border border-gray-200 bg-white p-4 hover:border-orange-300">
+                <p class="font-semibold">Gestionar incidentes</p>
+                <p class="mt-1 text-sm text-gray-600">Atender y recuperar servicios</p>
+            </a>
+        </div>
+    </section>
+
+    <div class="grid items-start gap-5 lg:grid-cols-2">
+        <section class="space-y-3">
+            <h2 class="text-lg font-semibold">Estado de servicios</h2>
+            <div class="tabla-contenedor">
+                <table>
+                    <thead><tr><th>Servicio / ambiente</th><th>Versión</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        <tr><td>API · Producción</td><td>{{ simulacion.produccion() }}</td><td [class]="simulacion.incidentesAbiertos() ? 'text-red-700' : 'text-green-700'">{{ simulacion.incidentesAbiertos() ? 'Interrumpido' : 'Operativo' }}</td></tr>
+                        <tr><td>API · Pruebas</td><td>{{ simulacion.pruebas() }}</td><td class="text-green-700">Disponible</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm text-gray-600">Incidentes abiertos: {{ simulacion.incidentesAbiertos() }}</p>
+        </section>
+        <section class="space-y-3">
+            <h2 class="text-lg font-semibold">Actividad reciente</h2>
+            <div class="divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white">
+                @for (evento of simulacion.actividad().slice(0, 5); track $index) {
+                <p class="p-3 text-sm">{{ evento }}</p>
+                } @empty {
+                <p class="p-4 text-sm text-gray-600">Todavía no hay actividad en esta sesión.</p>
+                }
+            </div>
+        </section>
+    </div>
+</section>

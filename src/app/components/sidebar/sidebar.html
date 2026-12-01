@@ -1,0 +1,18 @@
+<aside class="flex flex-col border-b border-gray-200 bg-white md:min-h-dvh md:w-60 md:border-r md:border-b-0">
+    <h2 class="m-4 border-l-4 border-orange-500 pl-3 text-xl font-bold tracking-tight md:mt-6">InnovaSoftware</h2>
+    <p class="mx-4 mb-4 text-xs text-gray-500">Gestión ITIL 4 y DevOps</p>
+
+    <nav class="grid grid-cols-2 gap-1 px-4 pb-4 sm:grid-cols-3 md:grid-cols-1" aria-label="Navegación principal">
+        <a class="enlace" routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="activo" ariaCurrentWhenActive="page">Inicio</a>
+        <a class="enlace" routerLink="/cambios" routerLinkActive="activo" ariaCurrentWhenActive="page">Solicitudes y cambios</a>
+        <a class="enlace" routerLink="/pipeline" routerLinkActive="activo" ariaCurrentWhenActive="page">Pipeline CI/CD</a>
+        <a class="enlace" routerLink="/incidentes" routerLinkActive="activo" ariaCurrentWhenActive="page">Incidentes</a>
+        <a class="enlace" routerLink="/configuracion" routerLinkActive="activo" ariaCurrentWhenActive="page">Configuración y versiones</a>
+    </nav>
+
+    <div class="mt-auto border-t border-gray-200 p-4 text-sm">
+        <p class="font-semibold">Modo demostración</p>
+        <p class="mt-1 text-gray-600">Datos simulados</p>
+        <button class="boton mt-3 w-full" type="button" (click)="reiniciar()">Reiniciar datos</button>
+    </div>
+</aside>
